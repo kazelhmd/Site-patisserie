@@ -1,0 +1,60 @@
+networks:
+  nrv.net:
+    driver: bridge
+
+services:
+  # service api.nrv : api pour la prise de rdv
+  #
+  api.Patisserie:
+    build:
+      context: build
+      dockerfile: 8.5-cli.Dockerfile
+    restart: unless-stopped
+    ports:
+      - '31001:80'
+    volumes:
+      - ./app:/var/php
+      - ./.env:/var/.env:ro
+    working_dir: /var/php
+    networks:
+      - nataPatisserie.fr
+    depends_on:
+      - recettes.db
+
+    command: sh -c "composer install && php -S 0.0.0.0:80 -t /var/php/public"
+
+
+  nataPatisserie.db:
+    image: 'postgres:18.6'
+    restart: unless-stopped
+    env_file: ./.env
+    # pas de port publié : seuls api.nrv et adminer y accèdent via le réseau nrv.net
+    networks:
+      - nataPatisserie.fr
+    volumes:
+      - ./app/sql:/var/sql
+
+
+  # service front.nrv : pages HTML/CSS/JS servies telles quelles
+  front.Patisserie:
+    image: 'nginx:1.27-alpine'
+    restart: unless-stopped
+    ports:
+      - '31000:80'
+    volumes:
+      - ./src:/usr/share/nginx/html:ro
+    networks:
+      - nataPatisserie.fr
+    depends_on:
+      - api.Patisserie
+
+
+  adminer:
+    image: adminer
+    restart: unless-stopped
+    # écoute en IPv4 : la commande par défaut ([::]:8080) échoue sur docketu, sans IPv6
+    command: ['php', '-S', '0.0.0.0:8080', '-t', '/var/www/html']
+    ports:
+      - '31002:8080'
+    networks:
+      - nataPatisserie.fr
