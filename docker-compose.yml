@@ -1,11 +1,12 @@
 networks:
-  nrv.net:
+  patisserie.net:
     driver: bridge
 
 services:
   # service api.nrv : api pour la prise de rdv
   #
   api.Patisserie:
+    image: patisserie-api
     build:
       context: build
       dockerfile: 8.5-cli.Dockerfile
@@ -17,9 +18,9 @@ services:
       - ./.env:/var/.env:ro
     working_dir: /var/php
     networks:
-      - nataPatisserie.fr
+      - patisserie.net
     depends_on:
-      - recettes.db
+      - nataPatisserie.db
 
     command: sh -c "composer install && php -S 0.0.0.0:80 -t /var/php/public"
 
@@ -28,9 +29,9 @@ services:
     image: 'postgres:18.6'
     restart: unless-stopped
     env_file: ./.env
-    # pas de port publié : seuls api.nrv et adminer y accèdent via le réseau nrv.net
+    # pas de port publié : seuls api.nrv et adminer y accèdent via le réseau patisserie.net
     networks:
-      - nataPatisserie.fr
+      - patisserie.net
     volumes:
       - ./app/sql:/var/sql
 
@@ -42,9 +43,9 @@ services:
     ports:
       - '31000:80'
     volumes:
-      - ./src:/usr/share/nginx/html:ro
+      - ./:/usr/share/nginx/html:ro
     networks:
-      - nataPatisserie.fr
+      - patisserie.net
     depends_on:
       - api.Patisserie
 
@@ -57,4 +58,4 @@ services:
     ports:
       - '31002:8080'
     networks:
-      - nataPatisserie.fr
+      - patisserie.net

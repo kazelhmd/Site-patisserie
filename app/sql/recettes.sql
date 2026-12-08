@@ -45,7 +45,7 @@ CREATE TABLE commandes (
     quantite      SMALLINT     NOT NULL DEFAULT 1 CHECK (quantite > 0),
     date_commande TIMESTAMPTZ  NOT NULL DEFAULT now(),
     statut        VARCHAR(20)  NOT NULL DEFAULT 'en_attente'
-                  CHECK (statut IN ('en_attente', 'confirmee', 'prete', 'livree', 'annulee'))
+                  CHECK (statut IN ('en_attente', 'confirmee', 'prete', 'annulee'))
 );
 
 -- ------------------------------------------------------------
@@ -129,9 +129,9 @@ JOIN ingredients i ON i.nom = v.ingredient_nom;
 INSERT INTO commandes (recette_id, nom_client, quantite, date_commande, statut)
 SELECT r.id, v.nom_client, v.quantite, v.date_commande::timestamptz, v.statut
 FROM (VALUES
-    ('Tiramisu',       'Camille Martin', 2, '2026-12-04 18:30:00+01', 'livree'),
+    ('Tiramisu',       'Camille Martin', 2, '2026-12-04 18:30:00+01', 'prete'),
     ('Cake au citron', 'Lucas Bernard',  1, '2026-12-05 10:15:00+01', 'confirmee'),
-    ('Crêpes',         'Sofia Petit',    3, '2026-12-06 09:00:00+01', 'en_attente')
+    ('Crêpes',         'Sofia Petit',    3, '2026-12-06 09:00:00+01', 'confirmee')
 ) AS v(recette_nom, nom_client, quantite, date_commande, statut)
 JOIN recettes r ON r.nom = v.recette_nom;
 
