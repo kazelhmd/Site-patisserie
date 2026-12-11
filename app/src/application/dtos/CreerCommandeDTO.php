@@ -2,17 +2,15 @@
 
 declare(strict_types=1);
 
-namespace nrv\application\dtos;
+namespace patisserie\application\dtos;
 
-// Entrée = prix calculés par le métier (: le client n'envoie que des quantités)
+// Entrée : le client n'envoie que la recette et la quantité, le prix est calculé côté serveur.
 final class CreerCommandeDTO
 {
-    public readonly string $idUtilisateur;
-    public readonly array $lignes;
-
-    public function __construct(string $idUtilisateur, array $lignes
+    public function __construct(
+        public readonly int $idRecette,
+        public readonly string $nomClient,
+        public readonly int $quantite
     ) {
-        $this->idUtilisateur = $idUtilisateur;
-        $this->lignes = $lignes;
     }
 }

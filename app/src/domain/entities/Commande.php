@@ -2,9 +2,10 @@
 
 declare(strict_types=1);
 
-namespace nrv\domain\entities;
+namespace patisserie\domain\entities;
 
 use DateTimeImmutable;
+use patisserie\domain\exceptions\CommandeNonPayableException;
 
 class Commande {
 
@@ -13,32 +14,41 @@ class Commande {
     public const STATUT_PRETE = 'prete';
     public const STATUT_ANNULEE = 'annulee';
 
-
-    private string $idCommande;
-    private string $idUtilisateur;
-    private string $statut;
-    private float $montantTotal;
-    private DateTimeImmutable $dateCommande;
-    private ?DateTimeImmutable $datePaiement;
-
-    private array $billets = [];
-
     public function __construct(
-        string $id,
-        string $idRecette,
-        string $nomClient,
-        DateTimeImmutable $dateCommande,
-        string $statut = self::STATUT_EN_ATTENTE
+        private string $id,
+        private int $idRecette,
+        private string $nomClient,
+        private int $quantite,
+        private float $montant,
+        private DateTimeImmutable $dateCommande,
+        private string $statut = self::STATUT_EN_ATTENTE,
+        private ?DateTimeImmutable $datePaiement = null,
+        private ?string $refTransaction = null
     ) {
     }
 
-    public function getIdCommande(): string { return $this->idCommande; }
-    public function getIdUtilisateur(): string { return $this->idUtilisateur; }
-    public function getStatut(): string { return $this->statut; }
-    public function getMontantTotal(): float { return $this->montantTotal; }
+    public function getId(): string { return $this->id; }
+    public function getIdRecette(): int { return $this->idRecette; }
+    public function getNomClient(): string { return $this->nomClient; }
+    public function getQuantite(): int { return $this->quantite; }
+    public function getMontant(): float { return $this->montant; }
     public function getDateCommande(): DateTimeImmutable { return $this->dateCommande; }
+    public function getStatut(): string { return $this->statut; }
     public function getDatePaiement(): ?DateTimeImmutable { return $this->datePaiement; }
+    public function getRefTransaction(): ?string { return $this->refTransaction; }
 
+    public function verifierPayable(): void
+    {
+        if ($this->statut !== self::STATUT_EN_ATTENTE) {
+            throw new CommandeNonPayableException($this->id);
+        }
+    }
 
-
+    public function payer(DateTimeImmutable $date, string $refTransaction): void
+    {
+        $this->verifierPayable();
+        $this->statut = self::STATUT_CONFIRMEE;
+        $this->datePaiement = $date;
+        $this->refTransaction = $refTransaction;
+    }
 }

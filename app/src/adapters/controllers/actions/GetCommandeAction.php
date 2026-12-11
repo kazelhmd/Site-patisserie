@@ -2,13 +2,12 @@
 
 declare(strict_types=1);
 
-namespace nrv\adapters\controllers\actions;
+namespace patisserie\adapters\controllers\actions;
 
-use nrv\adapters\controllers\UtilisateurConnecte;
-use nrv\application\exceptions\CommandeIntrouvableException;
-use nrv\application\exceptions\IdentifiantInvalideException;
-use nrv\application\ports\api\ServiceCommandeInterface;
-use nrv\domain\entities\Commande;
+use patisserie\application\exceptions\CommandeIntrouvableException;
+use patisserie\application\exceptions\IdentifiantInvalideException;
+use patisserie\application\ports\api\ServiceCommandeInterface;
+use patisserie\domain\entities\Commande;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Exception\HttpBadRequestException;
@@ -16,26 +15,24 @@ use Slim\Exception\HttpNotFoundException;
 
 class GetCommandeAction
 {
-    private ServiceCommandeInterface $serviceCommande;
-
-    public function __construct(ServiceCommandeInterface $serviceCommande)
+    public function __construct(private ServiceCommandeInterface $serviceCommande)
     {
-        $this->serviceCommande = $serviceCommande;
     }
 
     public function __invoke(Request $request, Response $response, array $args): Response
     {
-        $idUtilisateur = UtilisateurConnecte::lire($request);
-
         try {
-            $commande = $this->serviceCommande->afficherCommande($args['id'], $idUtilisateur);
+            $commande = $this->serviceCommande->afficherCommande($args['id']);
         } catch (IdentifiantInvalideException $e) {
             throw new HttpBadRequestException($request, $e->getMessage(), $e);
         } catch (CommandeIntrouvableException $e) {
             throw new HttpNotFoundException($request, $e->getMessage(), $e);
         }
 
-        $liens = ['self' => ['href' => '/commandes/' . $commande->id]];
+        $liens = [
+            'self' => ['href' => '/commandes/' . $commande->id],
+            'recette' => ['href' => '/recettes/' . $commande->idRecette],
+        ];
         // Le lien de paiement n'est proposé que tant que la commande attend d'être payée.
         if ($commande->statut === Commande::STATUT_EN_ATTENTE) {
             $liens['payer'] = ['href' => '/commandes/' . $commande->id . '/paiement'];

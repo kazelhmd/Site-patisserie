@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace nrv\application\validators;
+namespace patisserie\application\validators;
 
-use nrv\application\exceptions\IdentifiantInvalideException;
+use patisserie\application\exceptions\IdentifiantInvalideException;
 use Ramsey\Uuid\Uuid;
 
 class IdentifiantValidator

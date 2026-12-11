@@ -2,13 +2,14 @@
 
 declare(strict_types=1);
 
-namespace nrv\domain\entities;
+namespace patisserie\domain\entities;
 
 class Ingredient{
     public function __construct(
         private int $id,
         private string $nom,
-        private string $unite
+        private string $unite,
+        private ?float $quantite = null   // quantité dans une recette donnée
     )
     {
     }
@@ -23,5 +24,9 @@ class Ingredient{
 
     public function getUnite(): string{
         return $this->unite;
+    }
+
+    public function getQuantite(): ?float {
+        return $this->quantite;
     }
 }

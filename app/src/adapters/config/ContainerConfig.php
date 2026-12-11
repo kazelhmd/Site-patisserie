@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace nrv\adapters\config;
+namespace patisserie\adapters\config;
 
 use DI\Container;
 use DI\ContainerBuilder;

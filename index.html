@@ -2,8 +2,13 @@
 <html lang="fr">
     <head>
         <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Patisserie de Nata</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=Playfair+Display:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
         <link href="src/style.css" rel = "stylesheet" type = "text/css">
+        <script src="src/app.js" defer></script>
     </head>
     <body>
         <header>
@@ -12,47 +17,99 @@
             </div>
             <div class="entete">
                 <a href="#Boutique" class="lienEntete">Boutique</a>
-                <a href="#" class="lienEntete">À savoir</a>
-                <a href="#" class="lienEntete">Contact</a>
+                <a href="#aSavoir" class="lienEntete">À savoir</a>
+                <a href="#contact" class="lienEntete">Contact</a>
             </div>
             <div class="entete">
-                <button class="panier">Votre panier</button> 
+                <button class="panier" id="boutonPanier">Votre panier (<span id="nbArticles">0</span>)</button>
             </div>
         </header>
-        <section class="affiche">
-            <div class="description">
-                <p id="pointFort">ARTISANAL - FAIT MAISON - HANDREMA</p>
-                <h1>Des petits gâteaux d'exception</h1>
-                <p id="description">
-                    Chaque pièce est façonnée à la main, avec des ingrédients
-                    sélectionnés chez des producteurs locaux. Commandez et recevez votre commande
-                    pour le week-end.
-                </p>
-                <button class="boutonBoutique">Voir la boutique</button>
-            </div>
-            <div class="imageAffiche">
-                <img src="src/ressources/affichage.jpeg" alt="affichage">
-            </div>
-        </section>
-        <section class="aPropos">
-            <div class="aProposDeNous">
-                <h3>Fait maison</h3>
-                <p>Chaque gâteaux est fait par nos soins. Commadnez en toute sérénité, nos gâteaux sont naturelle.</p>
-            </div>
-            <div class="aProposDeNous">
-                <h3>ingrédients locaux</h3>
-                <p>Oœufs venant de nos  poules, oranges, citrons et d'autres fruits de saisons provenant de nos champs.</p>
-            </div>
-            <div class="aProposDeNous">
-                <h3>Fait dans de court délais</h3>
-                <p>Commandez vendredi et récupérer vos pâtisserie le samedi.</p>
-            </div>
-        </section>
-        <section class="Boutique" id="Boutique">
-            <p id="texteSelection">Notre sélection</p>
-            <h1>La Boutique</h1>
-        </section>
+        <main>
+            <section class="affiche">
+                <div class="description">
+                    <p id="pointFort">ARTISANAL - FAIT MAISON - HANDREMA</p>
+                    <h1>Des petits gâteaux d'exception</h1>
+                    <p id="description">
+                        Chaque pièce est façonnée à la main, avec des ingrédients
+                        sélectionnés chez des producteurs locaux. Commandez et recevez votre commande
+                        pour le week-end.
+                    </p>
+                    <button class="boutonBoutique" id="voirBoutique">Voir la boutique</button>
+                </div>
+                <div class="imageAffiche">
+                    <img src="src/ressources/affichage.jpeg" alt="Assortiment de pâtisseries maison">
+                </div>
+            </section>
+            <section class="aPropos" id="aSavoir">
+                <div class="aProposDeNous">
+                    <h3>Fait maison</h3>
+                    <p>Chaque gâteau est fait par nos soins. Commandez en toute sérénité, nos gâteaux sont naturels.</p>
+                </div>
+                <div class="aProposDeNous">
+                    <h3>Ingrédients locaux</h3>
+                    <p>Œufs de nos poules, oranges, citrons et autres fruits de saison provenant de nos champs.</p>
+                </div>
+                <div class="aProposDeNous">
+                    <h3>Faits dans de courts délais</h3>
+                    <p>Commandez le vendredi et récupérez vos pâtisseries le samedi.</p>
+                </div>
+            </section>
+            <section class="Boutique" id="Boutique">
+                <p id="texteSelection">Notre sélection</p>
+                <h1>La Boutique</h1>
+                <p class="message" id="messageBoutique">Chargement des pâtisseries…</p>
+                <div class="grilleProduits" id="grilleProduits"></div>
+            </section>
+            <section class="contact" id="contact">
+                <p id="texteContact">Une question, une commande spéciale ?</p>
+                <h1>Contact</h1>
+                <p>Écrivez-nous à <a href="mailto:contact@delices-de-nata.fr">contact@delices-de-nata.fr</a>.<br>
+                    Retrait des commandes le samedi, de 9 h à 13 h.</p>
+            </section>
+        </main>
+        <footer>
+            <p>Les délices de Nata — pâtisserie artisanale</p>
+        </footer>
 
- 
+        <!-- Détail d'une recette -->
+        <dialog id="fenetreRecette" class="fenetre" aria-labelledby="titreRecette">
+            <button class="fermer" aria-label="Fermer">×</button>
+            <div id="contenuRecette"></div>
+        </dialog>
+
+        <!-- Panier -->
+        <dialog id="fenetrePanier" class="fenetre" aria-labelledby="titrePanier">
+            <button class="fermer" aria-label="Fermer">×</button>
+            <h2 id="titrePanier">Votre panier</h2>
+            <div id="lignesPanier"></div>
+            <p class="total">Total : <strong id="totalPanier">0,00 €</strong></p>
+            <button class="boutonPrincipal" id="allerPaiement">Commander</button>
+        </dialog>
+
+        <!-- Commande et paiement -->
+        <dialog id="fenetrePaiement" class="fenetre" aria-labelledby="titrePaiement">
+            <button class="fermer" aria-label="Fermer">×</button>
+            <h2 id="titrePaiement">Commande et paiement</h2>
+            <form id="formPaiement">
+                <label>Votre nom
+                    <input name="nomClient" required maxlength="120" autocomplete="name">
+                </label>
+                <label>Numéro de carte
+                    <input name="numeroCarte" required inputmode="numeric" pattern="[0-9 ]{16,19}" placeholder="4242 4242 4242 4242" autocomplete="cc-number">
+                </label>
+                <div class="ligneChamps">
+                    <label>Expiration
+                        <input name="dateExpiration" required pattern="(0[1-9]|1[0-2])/[0-9]{2}" placeholder="MM/AA" autocomplete="cc-exp">
+                    </label>
+                    <label>Code
+                        <input name="code" required inputmode="numeric" pattern="[0-9]{3}" placeholder="123" autocomplete="cc-csc">
+                    </label>
+                </div>
+                <p class="note">Paiement simulé : aucun argent n'est débité. Carte de test : 4242 4242 4242 4242.</p>
+                <p class="erreur" id="erreurPaiement" role="alert"></p>
+                <button class="boutonPrincipal" type="submit">Payer <span id="montantPaiement"></span></button>
+            </form>
+            <div id="confirmation" hidden></div>
+        </dialog>
     </body>
 </html>

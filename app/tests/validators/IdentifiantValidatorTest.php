@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use nrv\application\exceptions\IdentifiantInvalideException;
-use nrv\application\validators\IdentifiantValidator;
+use patisserie\application\exceptions\IdentifiantInvalideException;
+use patisserie\application\validators\IdentifiantValidator;
 
 it('accepte un UUID', function () {
     IdentifiantValidator::valider('22222222-0000-0000-0000-000000000001');

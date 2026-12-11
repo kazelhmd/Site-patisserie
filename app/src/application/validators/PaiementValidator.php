@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace nrv\application\validators;
+namespace patisserie\application\validators;
 
 use DateTimeImmutable;
-use nrv\application\dtos\PaiementDTO;
-use nrv\application\exceptions\PaiementInvalideException;
+use patisserie\application\dtos\PaiementDTO;
+use patisserie\application\exceptions\PaiementInvalideException;
 
 class PaiementValidator
 {

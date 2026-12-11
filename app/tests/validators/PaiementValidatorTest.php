@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use nrv\application\exceptions\PaiementInvalideException;
-use nrv\application\validators\PaiementValidator;
+use patisserie\application\exceptions\PaiementInvalideException;
+use patisserie\application\validators\PaiementValidator;
 
 it('accepte une carte valide', function (string $numeroCarte, string $dateExpiration) {
     PaiementValidator::valider(unPaiement(1, $numeroCarte, $dateExpiration));

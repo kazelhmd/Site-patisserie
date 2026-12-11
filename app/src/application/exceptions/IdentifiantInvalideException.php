@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace nrv\application\exceptions;
+namespace patisserie\application\exceptions;
 
 use Exception;
 

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace nrv\application\ports\spi;
+namespace patisserie\application\ports\spi;
 
-use nrv\domain\entities\Commande;
+use patisserie\domain\entities\Commande;
 
 interface CommandeRepositoryInterface
 {

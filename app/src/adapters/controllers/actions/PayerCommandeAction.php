@@ -2,17 +2,15 @@
 
 declare(strict_types=1);
 
-namespace nrv\adapters\controllers\actions;
+namespace patisserie\adapters\controllers\actions;
 
-use nrv\adapters\controllers\UtilisateurConnecte;
-use nrv\application\dtos\PaiementDTO;
-use nrv\application\exceptions\CommandeIntrouvableException;
-use nrv\application\exceptions\IdentifiantInvalideException;
-use nrv\application\exceptions\PaiementInvalideException;
-use nrv\application\exceptions\SoireeIntrouvableException;
-use nrv\application\ports\api\ServiceCommandeInterface;
-use nrv\domain\exceptions\CommandeNonPayableException;
-use nrv\domain\exceptions\PlacesInsuffisantesException;
+use patisserie\application\dtos\PaiementDTO;
+use patisserie\application\exceptions\CommandeIntrouvableException;
+use patisserie\application\exceptions\IdentifiantInvalideException;
+use patisserie\application\exceptions\PaiementInvalideException;
+use patisserie\application\exceptions\PaiementRefuseException;
+use patisserie\application\ports\api\ServiceCommandeInterface;
+use patisserie\domain\exceptions\CommandeNonPayableException;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Exception\HttpBadRequestException;
@@ -38,18 +36,18 @@ class PayerCommandeAction
             throw new HttpBadRequestException($request, 'Corps invalide : numeroCarte, dateExpiration et code (texte) sont attendus.');
         }
 
-        $idUtilisateur = UtilisateurConnecte::lire($request);
-
-        $dto = new PaiementDTO($args['id'], $idUtilisateur, $corps['numeroCarte'], $corps['dateExpiration'], $corps['code']);
+        $dto = new PaiementDTO($args['id'], $corps['numeroCarte'], $corps['dateExpiration'], $corps['code']);
 
         try {
             $commande = $this->serviceCommande->payerCommande($dto);
         } catch (IdentifiantInvalideException | PaiementInvalideException $e) {
             throw new HttpBadRequestException($request, $e->getMessage(), $e);
-        } catch (CommandeIntrouvableException | SoireeIntrouvableException $e) {
+        } catch (CommandeIntrouvableException $e) {
             throw new HttpNotFoundException($request, $e->getMessage(), $e);
-        } catch (CommandeNonPayableException | PlacesInsuffisantesException $e) {
+        } catch (CommandeNonPayableException $e) {
             throw new HttpException($request, $e->getMessage(), 409, $e);
+        } catch (PaiementRefuseException $e) {
+            throw new HttpException($request, $e->getMessage(), 402, $e);
         }
 
         $donnees = [
@@ -57,7 +55,6 @@ class PayerCommandeAction
             'commande' => $commande->toArray(),
             'links' => [
                 'self' => ['href' => '/commandes/' . $commande->id],
-                'billets' => ['href' => '/commandes/' . $commande->id . '/billets'],
             ],
         ];
 

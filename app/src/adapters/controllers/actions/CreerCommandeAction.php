@@ -2,58 +2,38 @@
 
 declare(strict_types=1);
 
-namespace nrv\adapters\controllers\actions;
+namespace patisserie\adapters\controllers\actions;
 
-use nrv\adapters\controllers\UtilisateurConnecte;
-use nrv\application\dtos\CreerCommandeDTO;
-use nrv\application\dtos\LigneCommandeDTO;
-use nrv\application\exceptions\CommandeInvalideException;
-use nrv\application\exceptions\IdentifiantInvalideException;
-use nrv\application\exceptions\SoireeIntrouvableException;
-use nrv\application\ports\api\ServiceCommandeInterface;
-use nrv\domain\exceptions\PlacesInsuffisantesException;
+use patisserie\application\dtos\CreerCommandeDTO;
+use patisserie\application\exceptions\CommandeInvalideException;
+use patisserie\application\exceptions\RecetteIntrouvableException;
+use patisserie\application\ports\api\ServiceCommandeInterface;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Exception\HttpBadRequestException;
-use Slim\Exception\HttpException;
 
 class CreerCommandeAction
 {
-    private ServiceCommandeInterface $serviceCommande;
-
-    public function __construct(ServiceCommandeInterface $serviceCommande)
+    public function __construct(private ServiceCommandeInterface $serviceCommande)
     {
-        $this->serviceCommande = $serviceCommande;
     }
 
-    public function __invoke(Request $request, Response $response, array $args): Response
+    public function __invoke(Request $request, Response $response): Response
     {
         $corps = $request->getParsedBody();
-        if (!is_array($corps) || !isset($corps['lignes']) || !is_array($corps['lignes'])) {
-            throw new HttpBadRequestException($request, 'Corps invalide : un tableau "lignes" est attendu.');
+        if (!is_array($corps)
+            || !is_int($corps['idRecette'] ?? null)
+            || !is_string($corps['nomClient'] ?? null)
+            || !is_int($corps['quantite'] ?? null)) {
+            throw new HttpBadRequestException($request, 'Corps invalide : idRecette (entier), nomClient (texte) et quantite (entier) sont attendus.');
         }
-
-        $lignes = [];
-        foreach ($corps['lignes'] as $ligne) {
-            if (!is_array($ligne)
-                || !is_string($ligne['idSoiree'] ?? null)
-                || !is_int($ligne['nbNormal'] ?? null)
-                || !is_int($ligne['nbReduit'] ?? null)) {
-                throw new HttpBadRequestException($request, 'Ligne invalide : idSoiree (texte), nbNormal et nbReduit (entiers) sont attendus.');
-            }
-            $lignes[] = new LigneCommandeDTO($ligne['idSoiree'], $ligne['nbNormal'], $ligne['nbReduit']);
-        }
-
-        $idUtilisateur = UtilisateurConnecte::lire($request, 'Connexion requise pour valider le panier.');
-
-        $dto = new CreerCommandeDTO($idUtilisateur, $lignes);
 
         try {
-            $commande = $this->serviceCommande->creerCommande($dto);
-        } catch (CommandeInvalideException | IdentifiantInvalideException | SoireeIntrouvableException $e) {
-            throw new HttpBadRequestException($request, $e->getMessage());
-        } catch (PlacesInsuffisantesException $e) {
-            throw new HttpException($request, $e->getMessage(), 409, $e);
+            $commande = $this->serviceCommande->creerCommande(
+                new CreerCommandeDTO($corps['idRecette'], $corps['nomClient'], $corps['quantite'])
+            );
+        } catch (CommandeInvalideException | RecetteIntrouvableException $e) {
+            throw new HttpBadRequestException($request, $e->getMessage(), $e);
         }
 
         $donnees = [

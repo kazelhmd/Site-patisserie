@@ -36,11 +36,8 @@ class ComposerStaticInitb555659cc98b7d872efb064a562fbd0e
         'p' =>
         array (
             'phpDocumentor\\Reflection\\' => 25,
-        ),
-        'n' =>
-        array (
-            'nrv\\tests\\' => 10,
-            'nrv\\' => 4,
+            'patisserie\\tests\\' => 17,
+            'patisserie\\' => 11,
         ),
         'W' =>
         array (
@@ -132,7 +129,6 @@ class ComposerStaticInitb555659cc98b7d872efb064a562fbd0e
         ),
         'F' =>
         array (
-            'Firebase\\JWT\\' => 13,
             'Fig\\Http\\Message\\' => 17,
             'Fidry\\CpuCoreCounter\\' => 21,
             'FastRoute\\' => 10,
@@ -171,11 +167,11 @@ class ComposerStaticInitb555659cc98b7d872efb064a562fbd0e
             1 => __DIR__ . '/..' . '/phpdocumentor/type-resolver/src',
             2 => __DIR__ . '/..' . '/phpdocumentor/reflection-common/src',
         ),
-        'nrv\\tests\\' =>
+        'patisserie\\tests\\' =>
         array (
             0 => __DIR__ . '/../..' . '/tests',
         ),
-        'nrv\\' =>
+        'patisserie\\' =>
         array (
             0 => __DIR__ . '/../..' . '/src',
         ),
@@ -388,10 +384,6 @@ class ComposerStaticInitb555659cc98b7d872efb064a562fbd0e
         'GrahamCampbell\\ResultType\\' =>
         array (
             0 => __DIR__ . '/..' . '/graham-campbell/result-type/src',
-        ),
-        'Firebase\\JWT\\' =>
-        array (
-            0 => __DIR__ . '/..' . '/firebase/php-jwt/src',
         ),
         'Fig\\Http\\Message\\' =>
         array (

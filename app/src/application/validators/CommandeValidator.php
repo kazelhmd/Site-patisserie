@@ -2,44 +2,24 @@
 
 declare(strict_types=1);
 
-namespace nrv\application\validators;
+namespace patisserie\application\validators;
 
-use nrv\application\dtos\CreerCommandeDTO;
-use nrv\application\exceptions\CommandeInvalideException;
+use patisserie\application\dtos\CreerCommandeDTO;
+use patisserie\application\exceptions\CommandeInvalideException;
 
 class CommandeValidator
 {
+    public const QUANTITE_MAX = 20;
 
     public static function valider(CreerCommandeDTO $commande): void
     {
-        if ($commande->lignes === []) {
-            throw new CommandeInvalideException('Le panier est vide.');
+        $nom = trim($commande->nomClient);
+        if ($nom === '' || mb_strlen($nom) > 120) {
+            throw new CommandeInvalideException('Nom du client obligatoire (120 caractères au plus).');
         }
 
-        $soireesVues = [];
-
-        foreach ($commande->lignes as $ligne) {
-            IdentifiantValidator::valider($ligne->idSoiree);
-
-            if (isset($soireesVues[$ligne->idSoiree])) {
-                throw new CommandeInvalideException(
-                    "Soirée en double dans le panier : {$ligne->idSoiree}"
-                );
-            }
-
-            $soireesVues[$ligne->idSoiree] = true;
-
-            if ($ligne->nbNormal < 0 || $ligne->nbReduit < 0) {
-                throw new CommandeInvalideException(
-                    'Les quantités de billets ne peuvent pas être négatives.'
-                );
-            }
-
-            if ($ligne->nbNormal + $ligne->nbReduit === 0) {
-                throw new CommandeInvalideException(
-                    "Aucun billet demandé pour la soirée {$ligne->idSoiree}."
-                );
-            }
+        if ($commande->quantite < 1 || $commande->quantite > self::QUANTITE_MAX) {
+            throw new CommandeInvalideException('Quantité invalide : entre 1 et ' . self::QUANTITE_MAX . '.');
         }
     }
 }

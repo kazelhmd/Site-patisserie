@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace nrv\adapters\controllers\actions;
+namespace patisserie\adapters\controllers\actions;
 
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -16,13 +16,8 @@ class AccueilAction
             'type' => 'resource',
             'links' => [
                 'self' => ['href' => '/'],
-                'spectacles' => ['href' => '/spectacles'],
-                'spectaclesFiltres' => ['href' => '/spectacles{?date,style}', 'templated' => true],
-                'soirees' => ['href' => '/soirees'],
+                'recettes' => ['href' => '/recettes'],
                 'commandes' => ['href' => '/commandes'],
-                'billets' => ['href' => '/billets'],
-                'inscription' => ['href' => '/utilisateurs'],
-                'connexion' => ['href' => '/sessions'],
             ],
         ];
 

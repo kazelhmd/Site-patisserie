@@ -7,25 +7,22 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Exception\HttpException;
 use Slim\Factory\AppFactory;
 
-use nrv\adapters\config\ContainerConfig;
+use patisserie\adapters\config\ContainerConfig;
 
-use nrv\adapters\controllers\middlewares\Cors;
-use nrv\adapters\controllers\middlewares\LectureJeton;
+use patisserie\adapters\controllers\middlewares\Cors;
 
-// Les tests fournissent leur propre $container (dépôts en mémoire, sans base ni nrv.env).
+// Les tests peuvent fournir leur propre $container (dépôts en mémoire, sans base ni .env).
 if (!isset($container)) {
-    // nrv.env est monté en /var/nrv.env par docker compose
-    $dotenv = \Dotenv\Dotenv::createImmutable(__DIR__ . '/../../', 'nrv.env');
+    // .env est monté en /var/.env par docker compose
+    $dotenv = \Dotenv\Dotenv::createImmutable(__DIR__ . '/../../', '.env');
     $dotenv->load();
-    $dotenv->required('JWT_SECRET')->notEmpty();
+    $dotenv->required(['POSTGRES_DB', 'POSTGRES_USER', 'POSTGRES_PASSWORD'])->notEmpty();
 
     $container = ContainerConfig::build();
 }
 
 $app = AppFactory::createFromContainer($container);
 $app->addBodyParsingMiddleware();
-// Ajouté avant le routing pour s'exécuter après lui : l'attribut idUtilisateur est posé avant les actions.
-$app->add(LectureJeton::class);
 $app->addRoutingMiddleware();
 
 // Les détails techniques (fichier, ligne, requête SQL...) partent dans le journal du serveur, jamais au client.

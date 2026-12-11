@@ -2,43 +2,43 @@
 
 declare(strict_types=1);
 
-namespace nrv\application\dtos;
+namespace patisserie\application\dtos;
 
-use nrv\domain\entities\Commande;
+use patisserie\domain\entities\Commande;
 
 // Sortie = la commande telle qu'elle est renvoyée au client
 final class CommandeDTO
 {
-    public readonly string $id;
-    public readonly string $statut;
-    public readonly float $montantTotal;
-    public readonly int $nbBillets;
-
-    public function __construct(string $id, string $statut, float $montantTotal, int $nbBillets
+    public function __construct(
+        public readonly string $id,
+        public readonly int $idRecette,
+        public readonly string $nomClient,
+        public readonly int $quantite,
+        public readonly float $montant,
+        public readonly string $statut,
+        public readonly string $dateCommande,
+        public readonly ?string $datePaiement,
+        public readonly ?string $refTransaction
     ) {
-        $this->id = $id;
-        $this->statut = $statut;
-        $this->montantTotal = $montantTotal;
-        $this->nbBillets = $nbBillets;
     }
 
     public static function fromEntity(Commande $commande): self
     {
         return new self(
-            $commande->getIdCommande(),
+            $commande->getId(),
+            $commande->getIdRecette(),
+            $commande->getNomClient(),
+            $commande->getQuantite(),
+            $commande->getMontant(),
             $commande->getStatut(),
-            $commande->getMontantTotal(),
-            count($commande->getBillets())
+            $commande->getDateCommande()->format(DATE_ATOM),
+            $commande->getDatePaiement()?->format(DATE_ATOM),
+            $commande->getRefTransaction()
         );
     }
 
     public function toArray(): array
     {
-        return [
-            'id' => $this->id,
-            'statut' => $this->statut,
-            'montantTotal' => $this->montantTotal,
-            'nbBillets' => $this->nbBillets,
-        ];
+        return get_object_vars($this);
     }
 }

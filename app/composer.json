@@ -5,7 +5,6 @@
     "slim/slim": "^4.15",
     "slim/psr7": "^1.7",
     "ramsey/uuid": "^4.7",
-    "firebase/php-jwt": "^7.0",
     "monolog/monolog": "^3.7",
     "fakerphp/faker":"^1.23",
     "php-di/php-di": "^7.0",
@@ -22,12 +21,12 @@
   },
   "autoload": {
     "psr-4" : {
-      "nrv\\" : "./src"
+      "patisserie\\" : "./src"
     }
   },
   "autoload-dev": {
     "psr-4": {
-      "nrv\\tests\\": "tests/"
+      "patisserie\\tests\\": "tests/"
     }
   },
   "scripts": {

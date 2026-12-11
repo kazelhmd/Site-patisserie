@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace nrv\domain\entities;
+namespace patisserie\domain\entities;
 
 class Recette{
     public function __construct(
@@ -12,7 +12,10 @@ class Recette{
         private int $preparation,
         private int $cuisson,
         private string $etapes,
-        private string $img
+        private ?string $img,
+        private float $prix,
+        // Ingredient[] avec leur quantité, chargés seulement pour le détail d'une recette
+        private array $ingredients = []
     )
     {
     }
@@ -41,8 +44,16 @@ class Recette{
         return $this->etapes;
     }
 
-    public function getImage(): string{
+    public function getImage(): ?string{
         return $this->img;
+    }
+
+    public function getPrix(): float {
+        return $this->prix;
+    }
+
+    public function getIngredients(): array {
+        return $this->ingredients;
     }
 
 

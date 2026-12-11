@@ -139,3 +139,297 @@ header {
     font-weight: 500;
     font-size: 40px;
 }
+
+/* ---------- Ajouts : boutique, panier, paiement (mêmes couleurs que ci-dessus) ---------- */
+
+body {
+    font-family: "DM Sans", sans-serif;
+    color: #2c1a0e;
+}
+
+/* les boutons n'héritent pas de la police par défaut ; « À savoir » ne doit pas passer à la ligne */
+button {
+    font-family: inherit;
+}
+.lienEntete {
+    white-space: nowrap;
+}
+
+/* l'en-tête fixe ne doit pas masquer le haut des sections visées par les liens */
+section {
+    scroll-margin-top: 70px;
+}
+html {
+    scroll-behavior: smooth;
+}
+header {
+    z-index: 10;
+    box-sizing: border-box;
+}
+
+.panier.secoue {
+    animation: secoue 0.4s ease;
+}
+@keyframes secoue {
+    30% { transform: scale(1.08); }
+    60% { transform: scale(0.96); }
+}
+
+.message {
+    color: #7a5c44;
+    font-size: 15px;
+}
+
+.grilleProduits {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 32px;
+    margin-top: 2%;
+}
+
+.produit {
+    display: flex;
+    flex-direction: column;
+}
+.produit > h3 {
+    font-family: "Playfair Display", serif;
+    font-weight: 500;
+    font-size: 20px;
+    margin: 4px 0;
+}
+
+.imageProduit {
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+}
+.imageProduit > img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+}
+.imageProduit:hover > img {
+    transform: scale(1.04);
+}
+
+.categorie {
+    color: #c9796a;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin: 12px 0 0;
+}
+.temps {
+    color: #7a5c44;
+    font-size: 13px;
+    margin: 0 0 12px;
+}
+
+.basProduit {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: auto;
+    border-top: 1px solid rgba(44, 26, 14, 0.12);
+    padding-top: 10px;
+}
+.prix {
+    font-family: "Playfair Display", serif;
+    font-size: 18px;
+}
+
+.ajouter,
+.boutonPrincipal {
+    background-color: #2c1a0e;
+    color: white;
+    border: none;
+    padding: 8px 18px;
+    font-family: inherit;
+    cursor: pointer;
+}
+.ajouter:hover,
+.boutonPrincipal:hover {
+    background-color: #c9796a;
+}
+.boutonPrincipal {
+    width: 100%;
+    padding: 12px;
+    font-size: 15px;
+    margin-top: 12px;
+}
+.boutonPrincipal:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.contact {
+    padding: 4% 10%;
+}
+#texteContact {
+    color: #c9796a;
+    font-size: 14px;
+    margin: 0;
+}
+.contact > h1 {
+    margin-top: 0;
+    font-family: "Playfair Display", serif;
+    font-weight: 500;
+    font-size: 40px;
+}
+.contact > p,
+.contact a {
+    color: #7a5c44;
+    line-height: 1.8;
+}
+
+footer {
+    background-color: #2c1a0e;
+    color: #F2E6D9;
+    text-align: center;
+    font-size: 13px;
+    padding: 12px;
+}
+
+/* ---------- Fenêtres (détail, panier, paiement) ---------- */
+
+.fenetre {
+    border: 1px solid rgba(44, 26, 14, 0.12);
+    background-color: #FAF6F1;
+    color: #2c1a0e;
+    width: min(520px, 92vw);
+    max-height: 88vh;
+    padding: 28px;
+}
+.fenetre::backdrop {
+    background-color: rgba(44, 26, 14, 0.45);
+}
+.fenetre h2 {
+    font-family: "Playfair Display", serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 28px;
+    margin: 0 0 12px;
+}
+.fenetre h4 {
+    font-family: "Playfair Display", serif;
+    font-weight: 500;
+    border-top: 1px solid #c9796a;
+    padding-top: 8px;
+}
+.fenetre li {
+    color: #7a5c44;
+    line-height: 1.7;
+}
+
+.fermer {
+    float: right;
+    background: none;
+    border: none;
+    font-size: 26px;
+    line-height: 1;
+    color: #7a5c44;
+    cursor: pointer;
+}
+
+.imageDetail {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+}
+
+.lignePanier {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(44, 26, 14, 0.12);
+}
+.lignePanier > img {
+    width: 64px;
+    height: 64px;
+    object-fit: cover;
+}
+.infosLigne {
+    flex: 1;
+}
+.infosLigne > p {
+    margin: 2px 0;
+}
+.quantite {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.quantite > button {
+    width: 28px;
+    height: 28px;
+    border: 1px solid #7a5c44;
+    background: none;
+    color: #2c1a0e;
+    cursor: pointer;
+}
+.quantite > button:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+.total {
+    text-align: right;
+    font-size: 16px;
+}
+
+#formPaiement label {
+    display: block;
+    font-size: 13px;
+    color: #7a5c44;
+    margin-bottom: 12px;
+}
+#formPaiement input {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    margin-top: 4px;
+    padding: 10px;
+    border: 1px solid rgba(44, 26, 14, 0.25);
+    background-color: white;
+    font-family: inherit;
+    font-size: 15px;
+}
+#formPaiement input:focus {
+    outline: 2px solid #c9796a;
+    border-color: transparent;
+}
+.ligneChamps {
+    display: flex;
+    gap: 14px;
+}
+.ligneChamps > label {
+    flex: 1;
+}
+.note {
+    font-size: 12px;
+    color: #7a5c44;
+}
+.erreur {
+    color: #a33a2a;
+    font-size: 14px;
+}
+.erreur:empty {
+    display: none;
+}
+.succes {
+    font-family: "Playfair Display", serif;
+    font-size: 20px;
+}
+.numeros small {
+    color: #7a5c44;
+    word-break: break-all;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .panier.secoue, .imageProduit > img { animation: none; transition: none; }
+}

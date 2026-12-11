@@ -26,7 +26,8 @@ CREATE TABLE recettes (
     temps_preparation_min SMALLINT     NOT NULL CHECK (temps_preparation_min >= 0),
     temps_cuisson_min     SMALLINT     NOT NULL DEFAULT 0 CHECK (temps_cuisson_min >= 0),
     etapes                TEXT         NOT NULL,            -- une étape par ligne
-    image_url             VARCHAR(255)                      -- chemin de l'image de la recette
+    image_url             VARCHAR(255),                     -- chemin de l'image de la recette
+    prix                  NUMERIC(6,2) NOT NULL CHECK (prix > 0)  -- prix de vente d'une pièce
 );
 
 -- Quantités d'ingrédients par recette
@@ -39,11 +40,15 @@ CREATE TABLE recettes_ingredients (
 
 -- Commandes (un client commande une recette / un gâteau)
 CREATE TABLE commandes (
-    id            INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    -- UUID : l'identifiant sert aussi de lien privé vers la commande (pas de comptes clients)
+    id            UUID         PRIMARY KEY DEFAULT gen_random_uuid(),
     recette_id    INTEGER      NOT NULL REFERENCES recettes(id) ON DELETE RESTRICT,
     nom_client    VARCHAR(120) NOT NULL,
     quantite      SMALLINT     NOT NULL DEFAULT 1 CHECK (quantite > 0),
+    montant       NUMERIC(8,2) NOT NULL CHECK (montant > 0),   -- figé à la commande
     date_commande TIMESTAMPTZ  NOT NULL DEFAULT now(),
+    date_paiement TIMESTAMPTZ,
+    ref_transaction VARCHAR(40),                                -- référence renvoyée par le service de paiement
     statut        VARCHAR(20)  NOT NULL DEFAULT 'en_attente'
                   CHECK (statut IN ('en_attente', 'confirmee', 'prete', 'annulee'))
 );
@@ -71,12 +76,12 @@ INSERT INTO ingredients (nom, unite) VALUES
 -- ------------------------------------------------------------
 -- Recettes
 -- ------------------------------------------------------------
-INSERT INTO recettes (nom, categorie, temps_preparation_min, temps_cuisson_min, etapes, image_url) VALUES
-('Crêpes', 'Crêpes', 10, 20, E'Mélanger la farine, le sucre et le sel.\nAjouter les œufs, puis le lait petit à petit en fouettant.\nIncorporer le beurre fondu.\nLaisser reposer la pâte 30 minutes.\nCuire chaque crêpe 1 à 2 minutes par face dans une poêle chaude.', '/img/recettes/crepes.jpg'),
-('Gâteau au yaourt', 'Gâteaux', 10, 35, E'Préchauffer le four à 180 °C.\nMélanger le yaourt, le sucre et les œufs.\nAjouter la farine, la levure puis l''huile.\nVerser dans un moule beurré.\nCuire 35 minutes.', '/img/recettes/gateau-au-yaourt.jpg'),
-('Cake au citron', 'Gâteaux', 15, 45, E'Préchauffer le four à 170 °C.\nFouetter le beurre mou avec le sucre.\nAjouter les œufs un à un, puis le zeste et le jus des citrons.\nIncorporer la farine, la levure et le sel.\nVerser dans un moule à cake et cuire 45 minutes.', '/img/recettes/cake-au-citron.jpg'),
-('Tiramisu', 'Desserts', 20, 0, E'Séparer les blancs des jaunes d''œufs.\nFouetter les jaunes avec le sucre, puis ajouter le mascarpone.\nMonter les blancs en neige et les incorporer délicatement.\nTremper rapidement les biscuits dans le café.\nAlterner couches de biscuits et de crème dans un plat.\nSaupoudrer de cacao et réfrigérer au moins 4 heures.', '/img/recettes/tiramisu.jpg'),
-('Mousse au chocolat', 'Desserts', 20, 0, E'Faire fondre le chocolat avec le beurre au bain-marie.\nSéparer les blancs des jaunes d''œufs.\nIncorporer les jaunes au chocolat tiède.\nMonter les blancs en neige avec le sucre et une pincée de sel.\nMélanger délicatement aux blancs, puis réfrigérer 3 heures.', '/img/recettes/mousse-au-chocolat.jpg');
+INSERT INTO recettes (nom, categorie, temps_preparation_min, temps_cuisson_min, etapes, image_url, prix) VALUES
+('Crêpes', 'Crêpes', 10, 20, E'Mélanger la farine, le sucre et le sel.\nAjouter les œufs, puis le lait petit à petit en fouettant.\nIncorporer le beurre fondu.\nLaisser reposer la pâte 30 minutes.\nCuire chaque crêpe 1 à 2 minutes par face dans une poêle chaude.', '/src/ressources/crepes.jpg', 8.50),
+('Gâteau au yaourt', 'Gâteaux', 10, 35, E'Préchauffer le four à 180 °C.\nMélanger le yaourt, le sucre et les œufs.\nAjouter la farine, la levure puis l''huile.\nVerser dans un moule beurré.\nCuire 35 minutes.', '/src/ressources/gateau-au-yaourt.jpg', 14.00),
+('Cake au citron', 'Gâteaux', 15, 45, E'Préchauffer le four à 170 °C.\nFouetter le beurre mou avec le sucre.\nAjouter les œufs un à un, puis le zeste et le jus des citrons.\nIncorporer la farine, la levure et le sel.\nVerser dans un moule à cake et cuire 45 minutes.', '/src/ressources/cake-au-citron.jpg', 16.00),
+('Tiramisu', 'Desserts', 20, 0, E'Séparer les blancs des jaunes d''œufs.\nFouetter les jaunes avec le sucre, puis ajouter le mascarpone.\nMonter les blancs en neige et les incorporer délicatement.\nTremper rapidement les biscuits dans le café.\nAlterner couches de biscuits et de crème dans un plat.\nSaupoudrer de cacao et réfrigérer au moins 4 heures.', '/src/ressources/tiramisu.jpg', 22.00),
+('Mousse au chocolat', 'Desserts', 20, 0, E'Faire fondre le chocolat avec le beurre au bain-marie.\nSéparer les blancs des jaunes d''œufs.\nIncorporer les jaunes au chocolat tiède.\nMonter les blancs en neige avec le sucre et une pincée de sel.\nMélanger délicatement aux blancs, puis réfrigérer 3 heures.', '/src/ressources/mousse-au-chocolat.jpg', 18.00);
 
 -- ------------------------------------------------------------
 -- Ingrédients par recette
@@ -126,8 +131,8 @@ JOIN ingredients i ON i.nom = v.ingredient_nom;
 -- ------------------------------------------------------------
 -- Commandes (exemples)
 -- ------------------------------------------------------------
-INSERT INTO commandes (recette_id, nom_client, quantite, date_commande, statut)
-SELECT r.id, v.nom_client, v.quantite, v.date_commande::timestamptz, v.statut
+INSERT INTO commandes (recette_id, nom_client, quantite, montant, date_commande, statut)
+SELECT r.id, v.nom_client, v.quantite, r.prix * v.quantite, v.date_commande::timestamptz, v.statut
 FROM (VALUES
     ('Tiramisu',       'Camille Martin', 2, '2026-12-04 18:30:00+01', 'prete'),
     ('Cake au citron', 'Lucas Bernard',  1, '2026-12-05 10:15:00+01', 'confirmee'),

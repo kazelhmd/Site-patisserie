@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace nrv\application\ports\api;
+namespace patisserie\application\ports\api;
 
-use nrv\application\dtos\CommandeDTO;
-use nrv\application\dtos\CreerCommandeDTO;
-use nrv\application\dtos\PaiementDTO;
+use patisserie\application\dtos\CommandeDTO;
+use patisserie\application\dtos\CreerCommandeDTO;
+use patisserie\application\dtos\PaiementDTO;
 
 interface ServiceCommandeInterface
 {
     public function creerCommande(CreerCommandeDTO $commande): CommandeDTO;
 
-    public function afficherCommande(string $idCommande, string $idUtilisateur): CommandeDTO;
+    public function afficherCommande(string $idCommande): CommandeDTO;
 
     public function payerCommande(PaiementDTO $paiement): CommandeDTO;
 }
